@@ -168,6 +168,28 @@ h1,h2,h3,h4,.psec .step,.glh,.shead b,.terms dt,.dterm .dt,.deep dt{color:var(--
 :root[data-theme=dark] .sec .chip{color:#aab4cf}
 :root[data-theme=dark] .sec .chip.primary{background:#3d4a6b;color:#e6e9f2}
 :root[data-theme=dark] a.chip:hover{background:#4a5980;color:#fff}
+#wotd{margin:0 0 18px}
+.wlbl{display:block;font:600 13px "Bricolage Grotesque",sans-serif;color:var(--muted);margin-bottom:6px}
+.wword,.wchip,.wbtn,.wx{cursor:pointer;border:1px solid var(--line);background:var(--surface);color:var(--ink);font-family:"Bricolage Grotesque",sans-serif}
+.wword{font-size:22px;font-weight:700;padding:10px 18px;border-radius:12px;text-align:left}
+.wrec{margin-top:14px}
+.wlist{display:flex;flex-wrap:wrap;gap:6px}
+.wlist::after{content:"";flex:99 1 0}
+.wchip{flex:1 0 auto;max-width:100%;font-size:13px;padding:5px 10px;border-radius:8px}
+#wdlg{width:min(640px,calc(100vw - 24px));max-height:85vh;box-sizing:border-box;padding:20px;border:1px solid var(--line);border-radius:14px;background:var(--surface);color:var(--ink);overflow:auto}
+#wdlg::backdrop{background:rgba(0,0,0,.55)}
+#wdlg h2{margin:0 44px 8px 0}
+.wx{position:absolute;top:12px;right:12px;width:34px;height:34px;border-radius:50%}
+.wbtn{display:block;margin:16px 0 0 auto;padding:9px 22px;border-radius:999px;font-weight:600}
+.wq{display:block;margin-top:8px}
+/* word of the day flashcard */
+#wotd>.wlbl{text-align:center}
+.wword{display:flex;align-items:center;justify-content:center;text-align:center;width:min(250px,100%);min-height:84px;margin:0 auto;padding:12px 16px;box-sizing:border-box;font-size:clamp(18px,3.5vw,21px);line-height:1.25;border-radius:14px;box-shadow:var(--shadow);background-color:#fbe0e0;animation:wflow 25s linear infinite}
+:root[data-theme=dark] .wword{background-color:#4a2626;animation-name:wflowd}
+@keyframes wflow{0%{background-color:#fbe0e0}10%{background-color:#fce6d6}20%{background-color:#fbf0cf}30%{background-color:#e8f2d3}40%{background-color:#d6efdd}50%{background-color:#d3eeec}60%{background-color:#d8e8f8}70%{background-color:#e1e0f7}80%{background-color:#eeddf3}90%{background-color:#f8dcea}100%{background-color:#fbe0e0}}
+@keyframes wflowd{0%{background-color:#4a2626}10%{background-color:#4a3022}20%{background-color:#453a1d}30%{background-color:#33401f}40%{background-color:#213f2e}50%{background-color:#1e3f3f}60%{background-color:#22354f}70%{background-color:#2e2c50}80%{background-color:#40284a}90%{background-color:#4a2639}100%{background-color:#4a2626}}
+@media (prefers-reduced-motion:reduce){.wword{animation:none}}
+.wrec .wlbl{text-align:left}
 </style>
 <script>/* apply saved or system theme before first paint */
 (()=>{let t;try{t=localStorage.getItem("recall-theme")}catch(e){}document.documentElement.dataset.theme=t||(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light")})();</script>
@@ -279,7 +301,7 @@ function search(q){const tk=q.toLowerCase().split(/\s+/).filter(Boolean);if(!tk.
 function drawRes(){const box=$("#sres"),q=S.q.trim();if(!q){box.hidden=true;box.innerHTML="";return}
  const h=search(q);box.hidden=false;
  box.innerHTML=h.length?h.map(x=>`<a class="hit" href="${x.href}">${esc(x.title)}<small>${esc(x.meta)}</small></a>`).join(""):`<div class="none">No match for “${esc(q)}”. Try a keyword such as “ownership”.</div>`}
-const backbar=()=>S.ret?`<div class="backbar"><button data-back>← Back to search</button>${S.q?`<span>for “${esc(S.q)}”</span>`:""}</div>`:"";
+const backbar=()=>S.ret?`<div class="backbar"><button data-back>← Back</button></div>`:"";
 function tabs(active){
  if(active===null){$("#tabs").hidden=true;return}
  $("#tabs").hidden=false;
@@ -379,11 +401,12 @@ function greeting(){const h=new Date().getHours();return h<5?"Hello, night owl �
 function home(){
  tabs(null);S.ret=false;
  $("#app").innerHTML=`<section class="landtop"><div class="themebar"><button class="theme" id="theme" type="button"></button></div><div class="hero"><h1>${greeting()}</h1><p>Make your day amazing! Pick a topic below or search for a question to start revising.</p></div>
+ <div id="wotd"></div>
  <div class="search" role="search"><input id="sq" type="search" placeholder="Search questions and keywords" aria-label="Search questions and keywords" autocomplete="off"></div><div class="sres" id="sres" hidden></div></section>
  <div class="grid">${TOPICS.map(t=>`<a class="tile" href="#/t/${t.id}"><div class="cover" style="--c:${t.color};--cd:${t.dark}">${t.name[0]}</div><div class="body"><h3>${t.name}</h3><p>${t.blurb}</p><div class="count">${noun(t.id,Q.filter(q=>q.topic===t.id).length)}</div></div></a>`).join("")}
  <a class="tile" href="#/k"><div class="cover" style="--c:#bad0c7;--cd:#253f37">#</div><div class="body"><h3>Keywords</h3><p>Browse every concept and jump to the questions that use it.</p><div class="count">${KW.length} keywords</div></div></a>
  <a class="tile" href="#/g"><div class="cover" style="--c:#e3cfdc;--cd:#43293a">Aa</div><div class="body"><h3>Glossary</h3><p>Every key term from the question bank, with its definition.</p><div class="count">${GLOSS.length} terms</div></div></a></div>`;
- paintTheme();const inp=$("#sq");inp.value=S.q;drawRes();
+ paintTheme();drawWotd();const inp=$("#sq");inp.value=S.q;drawRes();
  inp.oninput=()=>{S.q=inp.value;drawRes()};
  inp.onkeydown=e=>{if(e.key==="Enter"){const h=$("#sres .hit");h&&h.click()}else if(e.key==="Escape"){inp.value="";inp.oninput()}};
 }
@@ -427,7 +450,27 @@ function glossary(id){
  draw("");azSpy();$("#gf").oninput=e=>{draw(e.target.value.trim().toLowerCase());azSpy()};
  if(id&&gloss[id])requestAnimationFrame(()=>{const el=$("#g-"+id);if(!el)return;el.classList.add("hl");el.scrollIntoView({block:"center",behavior:"instant"})});
 }
+/* the site keeps its own trail of visited pages, so Back and Forward move one page at a time */
+let NAV={list:[],pos:-1},navMoving=false,navWant=null;
+/* remember the reading position of every page in the trail */
+try{history.scrollRestoration="manual"}catch(e){}
+addEventListener("scroll",()=>{if(NAV.pos>=0){NAV.y=NAV.y||[];NAV.y[NAV.pos]=scrollY}},{passive:true});
+const navRestore=y=>{const set=()=>scrollTo({top:y,behavior:"instant"});requestAnimationFrame(()=>requestAnimationFrame(set));setTimeout(set,260)};
+try{const v=JSON.parse(sessionStorage.getItem("recall-trail"));if(v&&Array.isArray(v.list))NAV=v}catch(e){}
+const lastQ=()=>NAV.list.slice(0,Math.max(NAV.pos,0)).reverse().find(h=>/^#\/t\/[^/]+\/.+/.test(h)&&h!==NAV.list[NAV.pos]);
+function navPaint(){const q=document.querySelector("#hq");if(q)q.disabled=!lastQ();const x=document.querySelectorAll("#hnav button");if(x.length){x[0].disabled=NAV.pos<=0;x[1].disabled=NAV.pos>=NAV.list.length-1}}
+function navRecord(){const h=location.hash||"#/";let st=null;try{st=history.state}catch(e){}
+ if(!navMoving){
+  if(st&&NAV.list[st.p]===h){NAV.pos=st.p;navWant=(NAV.y||[])[st.p]} /* browser back, forward or reload */
+  else if(NAV.list[NAV.pos]!==h){NAV.list=[...NAV.list.slice(0,NAV.pos+1),h];NAV.pos=NAV.list.length-1;NAV.y=NAV.y||[];NAV.y[NAV.pos]=0}}
+ else navWant=(NAV.y||[])[NAV.pos];
+ navMoving=false;if(navWant)navRestore(navWant);navWant=null;
+ try{history.replaceState({p:NAV.pos},"")}catch(e){}
+ try{sessionStorage.setItem("recall-trail",JSON.stringify(NAV))}catch(e){}
+ navPaint()}
+function navStep(d){const h=NAV.list[NAV.pos+d];if(h===undefined)return;NAV.pos+=d;navMoving=true;go(h)}
 function route(){
+ navRecord();
  popClose(true);
  const app=$("#app"),p=location.hash.replace(/^#\/?/,"").split("/");
  if(p[0]==="t"&&p[2]&&app.querySelector(`.split[data-topic="${p[1]}"]`)&&Q.some(q=>q.id===p[2]&&q.topic===p[1])){showQ(p[1],p[2]);scrollTo({top:0,behavior:"instant"});return}
@@ -476,7 +519,7 @@ document.addEventListener("click",e=>{
   const href=hl.getAttribute("href"),base=href.startsWith("#/k")?"#/k":href.startsWith("#/g")?"#/g":href.split("/").slice(0,3).join("/");
   const tile=document.querySelector(`#app .tile[href="${base}"]`);
   if(canAnim&&tile)slideIn(href);else location.hash=href;return}
- if(bk){e.preventDefault();if(canAnim)slideOut();else location.hash="#/";return}
+ if(bk){e.preventDefault();if(NAV.pos>0)navStep(-1);else go("#/");return}
  if(ta&&!plain){const h=ta.getAttribute("href");S.ret=false;
   if(h==="#/"){S.q="";S.scroll=0;if(canAnim){e.preventDefault();slideOut();return}}}
  const tl=e.target.closest("#app .tile[href]");
@@ -525,6 +568,37 @@ document.addEventListener("focusin",e=>{const ov=$("#dov");if(ov&&!ov.hidden&&!o
 /* scrolling over the side panel only scrolls the panel, never the answer */
 document.addEventListener("wheel",e=>{const side=e.target.closest&&e.target.closest("#side,#toc");if(!side)return;
  const nav=side.querySelector("nav"),dy=e.deltaY;e.preventDefault();if(nav)nav.scrollTop+=e.deltaMode===1?dy*16:dy},{passive:false});
+/* ---- word of the day (homepage only) ---- */
+const WKEY="recall-wotd",WMAX=10;
+let WD={word:null,recent:[]};
+try{const v=JSON.parse(localStorage.getItem(WKEY));if(v&&Array.isArray(v.recent))WD=v}catch(e){}
+const wSave=()=>{try{localStorage.setItem(WKEY,JSON.stringify(WD))}catch(e){}};
+const wHas=k=>Object.prototype.hasOwnProperty.call(KEYWORDS,k);
+function wPick(last){const all=Object.keys(KEYWORDS);let pool=all.filter(k=>k!==last&&!WD.recent.includes(k));if(!pool.length)pool=all;return pool[Math.floor(Math.random()*pool.length)]}
+/* newest first; the oldest drops off after WMAX */
+const wLearn=k=>{WD.recent=[k,...WD.recent.filter(x=>x!==k)].slice(0,WMAX)};
+function drawWotd(){const el=$("#wotd");if(!el)return;
+ WD.recent=WD.recent.filter(wHas).slice(0,WMAX);
+ if(!WD.word||!wHas(WD.word))WD.word=wPick();
+ wSave();
+ el.innerHTML=`<span class="wlbl">Word of the day</span><button type="button" class="wword" data-w="${esc(WD.word)}">${esc(WD.word)}</button>`
+  +(WD.recent.length?`<div class="wrec"><span class="wlbl">Recently learned</span><div class="wlist">${WD.recent.map(k=>`<button type="button" class="wchip" data-r="${esc(k)}">${esc(k)}</button>`).join("")}</div></div>`:"")}
+function wOpen(k,isToday){let d=$("#wdlg");
+ if(!d){d=document.createElement("dialog");d.id="wdlg";document.body.append(d);
+  d.addEventListener("close",()=>root.classList.remove("dlock"))}
+ const qs=qsFor(k);
+ d.innerHTML=`<button type="button" class="wx" aria-label="Close">✕</button><h2>${esc(k)}</h2><p>${esc(KEYWORDS[k])}</p>${deep(k)}
+ <span class="wlbl">${qs.length} associated question${qs.length==1?"":"s"}</span>${qs.map(q=>`<a class="wq" href="#/t/${q.topic}/${q.id}">${esc(q.title)}</a>`).join("")}
+ ${isToday?'<button type="button" class="wbtn">Got it</button>':""}`;
+ d.onclick=e=>{
+  if(e.target.closest(".wbtn")){wLearn(k);WD.word=wPick(k);d.close();drawWotd();return}
+  if(e.target.closest("a")){d.close();return}
+  if(!String(getSelection()))d.close()};
+ d.showModal();d.scrollTop=0;root.classList.add("dlock")}
+document.addEventListener("click",e=>{
+ const w=e.target.closest("#wotd [data-w]");if(w){wOpen(w.dataset.w,true);return}
+ const r=e.target.closest("#wotd [data-r]");if(r){const k=r.dataset.r;wLearn(k);wSave();drawWotd();wOpen(k,false)}});
+addEventListener("hashchange",()=>{const d=$("#wdlg");if(d&&d.open)d.close()});
 addEventListener("hashchange",()=>{if(skipHash===location.hash){skipHash=null;return}route()});route();
 </script>
 <style id="hovercard">
@@ -556,6 +630,19 @@ document.addEventListener("pointerover",e=>{if(e.pointerType!=="mouse")return;
 document.addEventListener("pointerout",e=>{if(cur&&!cur.contains(e.relatedTarget))hide()});
 addEventListener("scroll",hide,true);addEventListener("hashchange",hide);document.addEventListener("click",hide,true);
 document.addEventListener("keydown",e=>{if(e.key==="Escape")hide()});}
+</script>
+<style>
+#hnav{position:fixed;right:16px;bottom:16px;z-index:40;display:flex;gap:8px}
+#hnav button{width:36px;height:36px;border-radius:50%;border:1px solid var(--line);background:var(--surface);color:var(--ink);font-size:18px;line-height:1;cursor:pointer;opacity:.65;box-shadow:var(--shadow)}
+#hnav button:hover:enabled,#hnav button:focus-visible{opacity:1;color:var(--hov)}
+#hnav button:disabled{opacity:.25;cursor:default}
+#hq{order:-1}
+@media (hover:none),(max-width:700px){#hnav button:not(#hq),#hq:disabled{display:none}}
+@media print{#hnav{display:none}}
+</style>
+<div id="hnav"><button type="button" aria-label="Back" title="Back">←</button><button type="button" aria-label="Forward" title="Forward">→</button><button type="button" id="hq" aria-label="Back to last question" title="Back to last question">↩</button></div>
+<script>
+{const[b,f]=document.querySelectorAll("#hnav button");document.querySelector("#hq").onclick=()=>{const h=lastQ();if(h){navWant=(NAV.y||[])[NAV.list.lastIndexOf(h,NAV.pos-1)];go(h)}};b.onclick=()=>navStep(-1);f.onclick=()=>navStep(1);navPaint()}
 </script>
 </body>
 </html>
